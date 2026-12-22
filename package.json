@@ -11,7 +11,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "deploy": "astro build && wrangler deploy",
+    "deploy": "astro build && cf deploy",
     "typecheck": "astro check",
     "generate-types": "cf workers types"
   },
