@@ -14,7 +14,6 @@ export default defineConfig({
     env: {
       EMDASH_SITE_URL: bindings.text("https://blog.melvinjonesrepol.com"),
       DB: bindings.d1({
-        name: "my-emdash-site",
         id: "8f4d3608-c06d-42b4-8775-e4873c58ddae",
       }),
       SESSION: bindings.kv({
