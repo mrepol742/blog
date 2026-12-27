@@ -557,6 +557,7 @@ const logo = siteLogo && {
 				margin: 0 auto;
 				padding: var(--spacing-4) var(--page-gutter) 0;
 				pointer-events: none;
+				transition: transform 0.3s ease;
 			}
 
 			.nav {
@@ -949,6 +950,7 @@ const logo = siteLogo && {
 			// Small-screen menu
 			const toggle = document.querySelector<HTMLButtonElement>(".nav-toggle");
 			const menu = document.getElementById("site-menu");
+			let lastScrollY = 0;
 
 			function setMenu(open: boolean) {
 				menu?.classList.toggle("is-open", open);
@@ -959,6 +961,20 @@ const logo = siteLogo && {
 			toggle?.addEventListener("click", () => {
 				setMenu(!menu?.classList.contains("is-open"));
 			});
+
+	        function handleScroll() {
+                const currentScrollY = window.scrollY;
+                const header = document.querySelector('.site-header');
+
+                if (currentScrollY > lastScrollY && currentScrollY > 50) {
+                  header.style.transform = 'translateY(-70%)';
+                } else {
+                  header.style.transform = 'translateY(0)';
+                }
+                lastScrollY = currentScrollY;
+			}
+			
+            window.addEventListener("scroll", handleScroll);
 
 			document.addEventListener("keydown", (e) => {
 				if (e.key === "Escape" && menu?.classList.contains("is-open")) {
