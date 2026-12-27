@@ -1,6 +1,7 @@
 ---
 import { getMenuWithCacheHint, getSiteSettingsWithCacheHint } from "emdash";
 import {
+	Image,
 	WidgetArea,
 	EmDashHead,
 	EmDashBodyStart,
@@ -80,6 +81,18 @@ const pageCtx = createPublicPageContext({
 
 // Check if user is logged in (for showing admin link)
 const isLoggedIn = !!Astro.locals.user;
+
+// The uploaded logo is a large PNG; go through the image service so visitors
+// get one sized for the 32px slot it is shown in.
+const LOGO_HEIGHT = 32;
+const logo = siteLogo && {
+	image: { id: siteLogo.mediaId, src: siteLogo.url },
+	height: LOGO_HEIGHT,
+	width:
+		siteLogo.width && siteLogo.height
+			? Math.round((LOGO_HEIGHT * siteLogo.width) / siteLogo.height)
+			: LOGO_HEIGHT,
+};
 ---
 
 <!doctype html>
@@ -88,6 +101,7 @@ const isLoggedIn = !!Astro.locals.user;
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<Font cssVariable="--font-body" preload />
+		<Font cssVariable="--font-heading" preload />
 		<Font cssVariable="--font-mono" />
 		<title>{fullTitle}</title>
 		<EmDashHead page={pageCtx} />
@@ -109,11 +123,31 @@ const isLoggedIn = !!Astro.locals.user;
 		<link rel="icon" href="/favicon-32x32.png" sizes="32x32"/>
 		<link rel="icon" href="/favicon-16x16.png" sizes="16x16"/>
 		<meta name="hostname" content="blog.melvinjonesrepol.com" />
-		<script async
-			src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5077097159223655"
-			crossorigin="anonymous"
-		></script>
-		<script async src="https://fundingchoicesmessages.google.com/i/pub-5077097159223655?ers=1"></script><script>(function() {function signalGooglefcPresent() {if (!window.frames['googlefcPresent']) {if (document.body) {const iframe = document.createElement('iframe'); iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px;'; iframe.style.display = 'none'; iframe.name = 'googlefcPresent'; document.body.appendChild(iframe);} else {setTimeout(signalGooglefcPresent, 0);}}}signalGooglefcPresent();})();</script>
+		<meta name="google-adsense-account" content="ca-pub-5077097159223655" />
+		<script is:inline>
+			// Ads and the consent prompt wait until the page has loaded, so they
+			// do not compete with the cover image and fonts.
+			addEventListener("load", function () {
+				function loadAds() {
+					[
+						"https://fundingchoicesmessages.google.com/i/pub-5077097159223655?ers=1",
+						"https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5077097159223655",
+					].forEach(function (src) {
+						var script = document.createElement("script");
+						script.async = true;
+						script.src = src;
+						if (src.includes("adsbygoogle")) script.crossOrigin = "anonymous";
+						document.head.appendChild(script);
+					});
+				}
+				if ("requestIdleCallback" in window) {
+					requestIdleCallback(loadAds, { timeout: 2000 });
+				} else {
+					setTimeout(loadAds, 200);
+				}
+			});
+		</script>
+		<script>(function() {function signalGooglefcPresent() {if (!window.frames['googlefcPresent']) {if (document.body) {const iframe = document.createElement('iframe'); iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px;'; iframe.style.display = 'none'; iframe.name = 'googlefcPresent'; document.body.appendChild(iframe);} else {setTimeout(signalGooglefcPresent, 0);}}}signalGooglefcPresent();})();</script>
 		<script>(function(){'use strict';var aa=typeof Object.create=="function"?Object.create:function(a){function b(){}b.prototype=a;return new b},ba=typeof Object.defineProperties=="function"?Object.defineProperty:function(a,b,c){if(a==Array.prototype||a==Object.prototype)return a;a[b]=c.value;return a};
 		function ca(a){a=["object"==typeof globalThis&&globalThis,a,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var b=0;b<a.length;++b){var c=a[b];if(c&&c.Math==Math)return c}throw Error("Cannot find global object");}var da=ca(this);function l(a,b){if(b)a:{var c=da;a=a.split(".");for(var e=0;e<a.length-1;e++){var d=a[e];if(!(d in c))break a;c=c[d]}a=a[a.length-1];e=c[a];b=b(e);b!=e&&b!=null&&ba(c,a,{configurable:!0,writable:!0,value:b})}}var m;
 		if(typeof Object.setPrototypeOf=="function")m=Object.setPrototypeOf;else{var n;a:{var ea={a:!0},fa={};try{fa.__proto__=ea;n=fa.a;break a}catch(a){}n=!1}m=n?function(a,b){a.__proto__=b;if(a.__proto__!==b)throw new TypeError(a+" is not extensible");return a}:null}var ha=m;
@@ -153,22 +187,22 @@ const isLoggedIn = !!Astro.locals.user;
 	</head>
 	<body>
 		<EmDashBodyStart page={pageCtx} />
+		<a href="#main" class="skip-link">Skip to content</a>
 		<header class="site-header">
-			<nav class="nav">
+			<nav class="nav on-dark" aria-label="Main">
 				<a href="/" class="site-title">
-					{
-						siteLogo ? (
-							<img
-								src={siteLogo.url}
-								alt={siteLogo.alt || siteTitle}
-								class="site-logo-img"
-							/>
-						) : (
-							siteTitle
-						)
-					}
+					{logo && <Image {...logo} alt="" placeholder={false} loading="eager" class="site-logo-img" />}
+					<span>{siteTitle}</span>
 				</a>
-				<div class="nav-right">
+				<button
+					type="button"
+					class="nav-toggle"
+					aria-expanded="false"
+					aria-controls="site-menu"
+				>
+					Menu
+				</button>
+				<div class="nav-right" id="site-menu">
 					<LiveSearch
 						placeholder="Search..."
 						class="site-search"
@@ -182,6 +216,7 @@ const isLoggedIn = !!Astro.locals.user;
 							menu?.items.map((item) => (
 								<a
 									href={item.url}
+									aria-current={item.url === Astro.url.pathname ? "page" : undefined}
 									target={item.target}
 									rel={
 										item.target === "_blank" ? "noopener noreferrer" : undefined
@@ -191,38 +226,23 @@ const isLoggedIn = !!Astro.locals.user;
 								</a>
 							))
 						}
+						{isLoggedIn && <a href="/_emdash/admin">Admin</a>}
 					</div>
 				</div>
-				{
-					isLoggedIn && (
-						<a href="/_emdash/admin" class="nav-admin">
-							Admin
-						</a>
-					)
-				}
 			</nav>
 		</header>
 
-		<main>
+		<main id="main">
 			<slot />
 		</main>
 
-		<footer class="site-footer">
+		<footer class="site-footer on-dark">
 			<div class="footer-inner">
 				<div class="footer-grid">
 					<div class="footer-brand">
 						<a href="/" class="footer-logo">
-							{
-								siteLogo ? (
-									<img
-										src={siteLogo.url}
-										alt={siteLogo.alt || siteTitle}
-										class="footer-logo-img"
-									/>
-								) : (
-									siteTitle
-								)
-							}
+							{logo && <Image {...logo} alt="" placeholder={false} class="site-logo-img" />}
+							<span>{siteTitle}</span>
 						</a>
 						<p class="footer-tagline">{siteTagline}</p>
 					</div>
@@ -512,77 +532,106 @@ const isLoggedIn = !!Astro.locals.user;
 		</style>
 
 		<style>
+			.skip-link {
+				position: absolute;
+				left: var(--page-gutter);
+				top: -4rem;
+				z-index: 200;
+				padding: var(--spacing-2) var(--spacing-4);
+				border-radius: var(--radius);
+				background: var(--color-brand);
+				color: var(--color-on-brand);
+				font-weight: 700;
+			}
+
+			.skip-link:focus {
+				top: var(--spacing-2);
+			}
+
+			/* Floating bar, as on www.melvinjonesrepol.com */
 			.site-header {
 				position: sticky;
 				top: 0;
 				z-index: 100;
-				background: color-mix(in srgb, var(--color-bg) 65%, transparent);
-				backdrop-filter: blur(12px);
-				-webkit-backdrop-filter: blur(12px);
-				border-bottom: 1px solid var(--color-border-subtle);
+				max-width: var(--wide-width);
+				margin: 0 auto;
+				padding: var(--spacing-4) var(--page-gutter) 0;
+				pointer-events: none;
 			}
 
 			.nav {
 				display: flex;
 				justify-content: space-between;
 				align-items: center;
-				max-width: var(--wide-width);
-				margin: 0 auto;
-				padding: var(--spacing-4) var(--spacing-6);
-				height: var(--nav-height);
+				gap: var(--spacing-6);
+				min-height: 3.5rem;
+				padding: var(--spacing-2) var(--spacing-3);
+				border: 1px solid color-mix(in srgb, var(--color-brand) 40%, transparent);
+				border-radius: var(--radius);
+				background: var(--color-bg);
+				box-shadow: 4px 4px 0 0 color-mix(in srgb, var(--color-brand) 65%, transparent);
+				pointer-events: auto;
 			}
 
+			.footer-logo,
 			.site-title {
-				font-size: var(--font-size-lg);
+				display: inline-flex;
+				align-items: center;
+				gap: var(--spacing-3);
+				min-width: 0;
 				font-weight: 600;
 				color: var(--color-text);
-				text-decoration: none;
-				letter-spacing: var(--tracking-snug);
 			}
 
-			.site-title:hover {
-				color: var(--color-brand);
+			.site-title span {
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
 			}
 
-			.site-logo-img {
-				height: 48px;
+			:global(.site-logo-img) {
+				flex: none;
 				width: auto;
-				display: block;
-				margin: -8px 0;
+				height: 32px;
+			}
+
+			.nav-toggle {
+				display: none;
+				flex: none;
+				min-height: 2.75rem;
+				padding: 0 var(--spacing-2);
+				border: 0;
+				background: none;
+				color: inherit;
+				font: inherit;
+				font-weight: 600;
+				text-decoration: underline 2px var(--color-brand);
+				text-underline-offset: 0.3em;
+				cursor: pointer;
 			}
 
 			.nav-right {
 				display: flex;
 				align-items: center;
 				gap: var(--spacing-6);
-				margin-inline-start: auto;
 			}
 
 			.nav-links {
 				display: flex;
 				gap: var(--spacing-5);
 				font-size: var(--font-size-sm);
+				font-weight: 500;
 			}
 
 			.nav-links a {
-				text-decoration: none;
+				padding-block: var(--spacing-2);
 				color: var(--color-text);
-				transition: color var(--transition-fast);
 			}
 
-			.nav-links a:hover {
-				color: var(--color-brand);
-			}
-
-			.nav-admin {
-				font-size: var(--font-size-sm);
-				color: var(--color-text-secondary);
-				text-decoration: none;
-				transition: color var(--transition-fast);
-			}
-
-			.nav-admin:hover {
-				color: var(--color-text);
+			.nav-links a:hover,
+			.nav-links a[aria-current="page"] {
+				text-decoration: underline 2px var(--color-brand);
+				text-underline-offset: 0.4em;
 			}
 
 			/* Search styling */
@@ -694,14 +743,13 @@ const isLoggedIn = !!Astro.locals.user;
 
 			/* Footer */
 			.site-footer {
-				background: var(--color-bg-subtle);
-				border-top: 1px solid var(--color-border-subtle);
+				background: var(--color-bg);
 			}
 
 			.footer-inner {
 				max-width: var(--wide-width);
 				margin: 0 auto;
-				padding: var(--spacing-16) var(--spacing-6) var(--spacing-8);
+				padding: var(--spacing-16) var(--page-gutter) var(--spacing-8);
 			}
 
 			.footer-grid {
@@ -715,19 +763,6 @@ const isLoggedIn = !!Astro.locals.user;
 				max-width: 280px;
 			}
 
-			.footer-logo {
-				font-size: var(--font-size-lg);
-				font-weight: 600;
-				color: var(--color-text);
-				text-decoration: none;
-				letter-spacing: var(--tracking-snug);
-			}
-
-			.footer-logo-img {
-				height: 24px;
-				width: auto;
-			}
-
 			.footer-tagline {
 				margin-top: var(--spacing-3);
 				font-size: var(--font-size-sm);
@@ -739,32 +774,34 @@ const isLoggedIn = !!Astro.locals.user;
 				min-width: 0;
 			}
 
-			.footer-heading {
-				font-size: var(--font-size-xs);
-				font-weight: 500;
-				text-transform: uppercase;
-				letter-spacing: var(--tracking-wider);
-				color: var(--color-muted);
-				margin-bottom: var(--spacing-4);
-			}
-
-			.footer-links {
-				list-style: none;
-			}
-
-			.footer-links li {
-				margin-bottom: var(--spacing-2);
-			}
-
-			.footer-links a {
-				color: var(--color-text-secondary);
-				text-decoration: none;
+			.footer-heading,
+			.footer-widgets-section :global(.widget__title) {
+				margin-bottom: var(--spacing-3);
 				font-size: var(--font-size-sm);
-				transition: color var(--transition-fast);
+				font-weight: 600;
+				letter-spacing: normal;
+				color: var(--color-text);
 			}
 
-			.footer-links a:hover {
+			.footer-links,
+			.footer-widgets-section :global(ul) {
+				list-style: none;
+				padding: 0;
+			}
+
+			.footer-links a,
+			.footer-widgets-section :global(a) {
+				display: inline-block;
+				padding-block: var(--spacing-1);
+				color: var(--color-muted);
+				font-size: var(--font-size-sm);
+			}
+
+			.footer-links a:hover,
+			.footer-widgets-section :global(a:hover) {
 				color: var(--color-text);
+				text-decoration: underline 2px var(--color-brand);
+				text-underline-offset: 0.3em;
 			}
 
 			.footer-widgets-section :global(.widget-area) {
@@ -773,15 +810,6 @@ const isLoggedIn = !!Astro.locals.user;
 
 			.footer-widgets-section :global(.widget) {
 				color: var(--color-text-secondary);
-			}
-
-			.footer-widgets-section :global(.widget__title) {
-				font-size: var(--font-size-xs);
-				font-weight: 500;
-				text-transform: uppercase;
-				letter-spacing: var(--tracking-wider);
-				color: var(--color-muted);
-				margin-bottom: var(--spacing-4);
 			}
 
 			.footer-widgets-section :global(.widget__content) {
@@ -794,8 +822,6 @@ const isLoggedIn = !!Astro.locals.user;
 				display: flex;
 				justify-content: space-between;
 				align-items: center;
-				padding-top: var(--spacing-6);
-				border-top: 1px solid var(--color-border);
 			}
 
 			.footer-copyright {
@@ -857,66 +883,47 @@ const isLoggedIn = !!Astro.locals.user;
 				}
 			}
 
-			@media (max-width: 640px) {
-				.site-header {
-					position: relative;
-					border-bottom: none;
-				}
-
+			@media (max-width: 860px) {
 				.nav {
-					display: grid;
-					grid-template-columns: minmax(0, 1fr) auto;
-					align-items: center;
-					height: auto;
-					column-gap: var(--spacing-3);
-					row-gap: var(--spacing-2);
-					padding: var(--spacing-3) var(--spacing-4);
+					flex-wrap: wrap;
+					gap: 0 var(--spacing-3);
 				}
 
 				.site-title {
-					grid-column: 1;
-					grid-row: 1;
-					font-size: var(--font-size-base);
-					min-width: 0;
+					flex: 1;
+				}
+
+				.nav-toggle {
+					display: block;
 				}
 
 				.nav-right {
-					grid-column: 1 / -1;
-					grid-row: 2;
-					display: grid;
-					row-gap: var(--spacing-2);
+					display: none;
+					flex-basis: 100%;
+					flex-direction: column;
+					align-items: stretch;
+					gap: var(--spacing-3);
+					padding: var(--spacing-3) 0 var(--spacing-2);
 				}
 
-				.site-search {
-					grid-column: 1;
-					width: 100%;
-					max-width: none;
-				}
-
-				:global(.site-search-input) {
-					width: 100% !important;
-					padding: var(--spacing-1) var(--spacing-2) !important;
-					font-size: var(--font-size-sm) !important;
+				.nav-right.is-open {
+					display: flex;
 				}
 
 				.nav-links {
-					grid-column: 1;
-					display: flex;
-					column-gap: var(--spacing-3);
-					row-gap: var(--spacing-1);
-					flex-wrap: wrap;
-					justify-content: flex-start;
+					flex-direction: column;
+					gap: 0;
+					font-size: var(--font-size-xl);
+					font-weight: 600;
 				}
 
-				.nav-admin {
-					grid-column: 2;
-					grid-row: 1;
-					justify-self: end;
-					font-size: var(--font-size-xs);
-					margin-inline-start: 0;
-					white-space: nowrap;
+				.site-search,
+				:global(.site-search-input) {
+					width: 100% !important;
 				}
+			}
 
+			@media (max-width: 640px) {
 				.footer-grid {
 					grid-template-columns: 1fr;
 				}
@@ -939,16 +946,33 @@ const isLoggedIn = !!Astro.locals.user;
 		</style>
 
 		<script>
-			// ⌘K / Ctrl+K to focus search
+			// Small-screen menu
+			const toggle = document.querySelector<HTMLButtonElement>(".nav-toggle");
+			const menu = document.getElementById("site-menu");
+
+			function setMenu(open: boolean) {
+				menu?.classList.toggle("is-open", open);
+				toggle?.setAttribute("aria-expanded", String(open));
+				if (toggle) toggle.textContent = open ? "Close" : "Menu";
+			}
+
+			toggle?.addEventListener("click", () => {
+				setMenu(!menu?.classList.contains("is-open"));
+			});
+
 			document.addEventListener("keydown", (e) => {
+				if (e.key === "Escape" && menu?.classList.contains("is-open")) {
+					setMenu(false);
+					toggle?.focus();
+				}
+
+				// ⌘K / Ctrl+K to focus search
 				if ((e.metaKey || e.ctrlKey) && e.key === "k") {
 					e.preventDefault();
-					const searchInput = document.querySelector(
-						".site-search-input",
-					) as HTMLInputElement;
-					if (searchInput) {
-						searchInput.focus();
-					}
+					if (toggle?.offsetParent) setMenu(true);
+					document
+						.querySelector<HTMLInputElement>(".site-search-input")
+						?.focus();
 				}
 			});
 		</script>

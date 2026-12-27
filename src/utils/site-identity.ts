@@ -3,6 +3,8 @@ export interface MediaReference {
 	mediaId: string;
 	alt?: string;
 	url?: string;
+	width?: number;
+	height?: number;
 }
 
 export interface BlogSiteIdentitySettings {

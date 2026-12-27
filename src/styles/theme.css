@@ -24,10 +24,103 @@
   }
 */
 
+/*
+  Matches www.melvinjonesrepol.com: warm paper / warm black, one orange.
+  The orange is for underlines, buttons and focus rings. It is too light for
+  small text on the paper background, so links stay in the text colour.
+*/
 :root {
+	--color-bg: light-dark(#f3f0eb, #16110d);
+	--color-bg-subtle: light-dark(#ebe6de, #1c1612);
+	--color-surface: light-dark(#e6e0d7, #241c17);
+	--color-text: light-dark(#18130f, #f7f2ed);
+	--color-text-secondary: light-dark(#4f4943, #cbc4bd);
+	--color-muted: light-dark(#655e57, #a69e96);
+	--color-border: light-dark(#cfc7bc, #40352d);
+	--color-border-subtle: light-dark(#ded7cd, #2c231d);
+	--color-brand: #ea580c;
+	--color-brand-hover: #c2410c;
+	--color-on-brand: #0c0a09;
+
+	--font-size-5xl: 3.25rem;
+	--wide-width: 80rem;
+	--page-gutter: 1.5rem;
+	--radius: 0.375rem;
+	--radius-lg: 0.375rem;
+
+	/* Space the floating bar takes up, so sticky columns and anchors clear it. */
+	--nav-height: 5.5rem;
 }
 
-/* Keep the signed-in Admin link separated from the primary navigation. */
-.nav-admin {
-	margin-inline-start: var(--spacing-5);
+@media (min-width: 768px) {
+	:root {
+		--page-gutter: 2.5rem;
+	}
 }
+
+/* Light values for browsers without light-dark(); mirrors the ones above. */
+@supports not (color: light-dark(#000, #fff)) {
+	:root {
+		--color-bg: #f3f0eb;
+		--color-bg-subtle: #ebe6de;
+		--color-surface: #e6e0d7;
+		--color-text: #18130f;
+		--color-text-secondary: #4f4943;
+		--color-muted: #655e57;
+		--color-border: #cfc7bc;
+		--color-border-subtle: #ded7cd;
+	}
+}
+
+/* The header bar and footer are dark in both themes. */
+.on-dark {
+	color-scheme: dark;
+	--color-bg: #0c0a09;
+	--color-bg-subtle: #0c0a09;
+	--color-surface: #1c1917;
+	--color-text: #ffffff;
+	--color-text-secondary: #d6d3d1;
+	--color-muted: #a8a29e;
+	--color-border: #44403c;
+	--color-border-subtle: #292524;
+	--emdash-search-bg: var(--color-bg);
+	--emdash-search-text: var(--color-text);
+	--emdash-search-muted: var(--color-muted);
+	--emdash-search-border: var(--color-border);
+	--emdash-search-hover: var(--color-surface);
+	--emdash-search-highlight: var(--color-text);
+	color: var(--color-text);
+}
+
+a:where(:not([class*="emdash"]):not([class*="ec-"])) {
+	color: inherit;
+}
+
+.link {
+	font-weight: 600;
+	text-decoration: underline 2px var(--color-brand);
+	text-underline-offset: 0.3em;
+}
+
+.link:hover {
+	text-decoration-thickness: 4px;
+}
+
+:where(a, button, input, textarea, summary):focus-visible {
+	outline: 2px solid var(--color-brand);
+	outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+
+	*,
+	::before,
+	::after {
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+	}
+}
+

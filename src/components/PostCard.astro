@@ -1,6 +1,7 @@
 ---
 import type { ContentBylineCredit, EditProxy, MediaValue } from "emdash";
 import { Image } from "emdash/ui";
+import { fitImage } from "../utils/image-size";
 
 interface Props {
 	title: string;
@@ -40,11 +41,13 @@ const formattedDate = date
 		{
 			featuredImage ? (
 				<div class="card-image" {...edit?.featured_image}>
-					<Image image={featuredImage} />
+					<Image
+						image={featuredImage}
+						{...fitImage(featuredImage, 600)}
+						sizes="(min-width: 1280px) 380px, (min-width: 901px) 30vw, (min-width: 601px) 46vw, 92vw"
+					/>
 				</div>
-			) : (
-				<div class="card-placeholder" />
-			)
+			) : null
 		}
 		<div class="card-body">
 			<div class="card-meta">
@@ -121,7 +124,8 @@ const formattedDate = date
 	}
 
 	.card-image {
-		aspect-ratio: 16 / 10;
+		/* Covers are 16:9 with the title in the artwork; other ratios crop it. */
+		aspect-ratio: 16 / 9;
 		overflow: hidden;
 		border-radius: var(--radius-lg);
 		background: var(--color-surface);
@@ -132,18 +136,6 @@ const formattedDate = date
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		transition: transform 0.3s ease;
-	}
-
-	.card-link:hover .card-image img {
-		transform: scale(1.03);
-	}
-
-	.card-placeholder {
-		aspect-ratio: 16 / 10;
-		border-radius: var(--radius-lg);
-		background: var(--color-surface);
-		margin-bottom: var(--spacing-4);
 	}
 
 	.card-body {
@@ -183,7 +175,8 @@ const formattedDate = date
 	}
 
 	.card-link:hover .card-title {
-		color: var(--color-brand);
+		text-decoration: underline 2px var(--color-brand);
+		text-underline-offset: 0.2em;
 	}
 
 	.card-excerpt {
