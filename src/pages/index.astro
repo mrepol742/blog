@@ -76,11 +76,38 @@ function formatDate(date: Date | null | undefined) {
 			</section>
 		) : (
 			<>
-				<header class="intro">
-					<h1>Melvin Jones Repol's Blog</h1>
-					<p>{siteTagline}</p>
-				</header>
-
+			    <header class="intro">
+			    	<div>
+			    		<h1>Melvin Jones <span>Repol</span></h1>
+			    		<p>
+			    			Thoughts, insights, and experiences on software development,
+			    			technology trends, and personal growth in the tech industry.
+			    		</p>
+			    	</div>
+			    
+			    	<svg class="art" viewBox="0 0 400 360" aria-hidden="true">
+			    		<circle class="glow" cx="210" cy="180" r="170" />
+			    
+			    		<rect class="card" x="40" y="60" width="270" height="180" rx="16" />
+			    		<circle class="accent" cx="62" cy="82" r="5" />
+			    		<circle class="soft" cx="80" cy="82" r="5" />
+			    		<circle class="soft" cx="98" cy="82" r="5" />
+			    		<path class="line accent-line" d="M64 118h70" />
+			    		<path class="line" d="M84 144h130M84 170h90M64 196h110" />
+			    
+			    		<g class="float">
+			    			<rect class="card" x="200" y="190" width="170" height="120" rx="16" />
+			    			<path class="line accent-line" d="M222 282l35-28 30 12 58-52" />
+			    			<circle class="accent" cx="345" cy="214" r="7" />
+			    		</g>
+			    
+			    		<g class="float delay">
+			    			<path class="line accent-line" d="M95 325v-50" />
+			    			<path class="accent" d="M95 290c-35 0-42-22-42-34 27 0 42 12 42 34zM95 278c0-28 18-40 44-40 0 24-14 40-44 40z" />
+			    		</g>
+			    	</svg>
+			    </header>
+							
 				{featuredPost && (
 					<section class="featured">
 						<a
@@ -176,26 +203,53 @@ function formatDate(date: Date | null | undefined) {
 </Base>
 
 <style>
-	.intro {
-		max-width: var(--wide-width);
-		margin-inline: auto;
-		padding: var(--spacing-12) var(--page-gutter) var(--spacing-4);
-	}
-
-	.intro h1 {
-		font-size: clamp(2.1rem, 5vw, 3.75rem);
-		font-weight: 600;
-		line-height: 1.08;
-		letter-spacing: -0.03em;
-		text-wrap: balance;
-	}
-
-	.intro p {
-		max-width: 42rem;
-		margin-top: var(--spacing-4);
-		font-size: var(--font-size-lg);
-		color: var(--color-text-secondary);
-	}
+    .intro {
+    	display: grid;
+    	grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    	align-items: center;
+    	gap: var(--spacing-12);
+    	max-width: var(--wide-width);
+    	min-height: calc(100svh - 5rem);
+    	margin-inline: auto;
+    	padding: var(--spacing-12) var(--page-gutter);
+    }
+    
+    .intro h1 {
+    	font-size: clamp(3rem, 8vw, 6rem);
+    	font-weight: 700;
+    	line-height: 1;
+    	letter-spacing: -0.04em;
+    }
+    
+    .intro h1 span { display: block; color: var(--color-brand); }
+    
+    .intro p {
+    	max-width: 36rem;
+    	margin-top: var(--spacing-6);
+    	font-size: var(--font-size-lg);
+    	color: var(--color-text-secondary);
+    }
+    
+    .art { width: 100%; height: auto; }
+    .glow { fill: var(--color-brand); opacity: 0.1; }
+    .card { fill: var(--color-surface); stroke: var(--color-muted); stroke-width: 1.5; }
+    .accent { fill: var(--color-brand); }
+    .soft { fill: var(--color-muted); }
+    .line { fill: none; stroke: var(--color-muted); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+    .accent-line { stroke: var(--color-brand); }
+    
+    @media (prefers-reduced-motion: no-preference) {
+    	.float { animation: float 5s ease-in-out infinite alternate; }
+    	.delay { animation-delay: -2.5s; }
+    }
+    
+    @keyframes float {
+    	to { transform: translateY(-10px); }
+    }
+    
+    @media (max-width: 900px) {
+    	.intro { grid-template-columns: 1fr; }
+    }
 
 	/* Lead story: text on the page grid, cover running to the viewport edge. */
 	.featured {
