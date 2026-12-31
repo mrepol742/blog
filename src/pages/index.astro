@@ -19,6 +19,7 @@ const [{ entries: posts, cacheHint }, settings] = await Promise.all([
 	getSiteSettings(),
 ]);
 const { siteTitle, siteTagline } = resolveBlogSiteIdentity(settings);
+const canonical = new URL("/", settings.url || Astro.url.origin).href;
 
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 
@@ -63,7 +64,7 @@ function formatDate(date: Date | null | undefined) {
 }
 ---
 
-<Base title={siteTitle} description={siteTagline}>
+<Base title={siteTitle} description={siteTagline} canonical={canonical}>
 	{
 		posts.length === 0 ? (
 			<section class="empty-state">
